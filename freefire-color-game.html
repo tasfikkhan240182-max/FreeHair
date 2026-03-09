@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Fire: Color Clash</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ff-orange: #FF6B00;
+    --ff-red: #E8001C;
+    --ff-yellow: #FFD600;
+    --ff-dark: #0A0A0F;
+    --ff-darker: #050508;
+    --ff-panel: #12121A;
+    --ff-border: #2A2A3A;
+    --ff-glow: #FF6B00;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ff-darker);
+    color: #fff;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(255,107,0,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(232,0,28,0.06) 0%, transparent 60%),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 41px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 41px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #FF6B00, #FFD600, #FF6B00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    letter-spacing: 2px;
+    animation: logoPulse 2s ease-in-out infinite;
+  }
+
+  .logo span {
+    color: #E8001C;
+    -webkit-text-fill-color: #E8001C;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: #FF6B00;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    opacity: 0.8;
+  }
+
+  @keyframes logoPulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,107,0,0.5)); }
+    50% { filter: drop-shadow(0 0 20px rgba(255,107,0,0.9)); }
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0;
+    justify-content: center;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: var(--ff-panel);
+    border: 1px solid var(--ff-border);
+    border-radius: 8px;
+    padding: 12px 10px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ff-orange), transparent);
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: #888;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ff-yellow);
+    margin-top: 2px;
+  }
+
+  /* Timer bar */
+  .timer-container {
+    margin: 8px 0 16px;
+    position: relative;
+  }
+
+  .timer-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: #666;
+    margin-bottom: 6px;
+  }
+
+  .timer-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    border: 1px solid var(--ff-border);
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #E8001C, #FF6B00, #FFD600);
+    border-radius: 4px;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px rgba(255,107,0,0.6);
+  }
+
+  /* Game area */
+  .game-panel {
+    background: var(--ff-panel);
+    border: 1px solid var(--ff-border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #E8001C, #FF6B00, #FFD600, #FF6B00, #E8001C);
+    background-size: 200% 100%;
+    animation: borderFlow 3s linear infinite;
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  .prompt-label {
+    text-align: center;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .target-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 16px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .target-swatch {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    border: 3px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 20px var(--target-color, #FF6B00), inset 0 0 10px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+    animation: swatchPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes swatchPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .target-info {
+    text-align: left;
+  }
+
+  .target-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+
+  .target-hint {
+    font-size: 0.75rem;
+    color: #888;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Color grid */
+  .color-grid-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .color-btn {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .color-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .color-btn:hover {
+    transform: scale(1.08);
+    border-color: rgba(255,255,255,0.4);
+    box-shadow: 0 0 20px rgba(255,255,255,0.2);
+  }
+
+  .color-btn:hover::after { opacity: 1; }
+
+  .color-btn:active {
+    transform: scale(0.95);
+  }
+
+  .color-btn.correct {
+    animation: correctFlash 0.5s ease;
+    border-color: #00FF88 !important;
+  }
+
+  .color-btn.wrong {
+    animation: wrongShake 0.4s ease;
+    border-color: #FF0040 !important;
+  }
+
+  @keyframes correctFlash {
+    0% { transform: scale(1); box-shadow: 0 0 0 rgba(0,255,136,0); }
+    30% { transform: scale(1.15); box-shadow: 0 0 30px rgba(0,255,136,0.8); }
+    100% { transform: scale(1); box-shadow: 0 0 0 rgba(0,255,136,0); }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* Feedback */
+  .feedback {
+    text-align: center;
+    height: 36px;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .feedback-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .feedback-text.show { opacity: 1; }
+  .feedback-text.correct { color: #00FF88; text-shadow: 0 0 20px rgba(0,255,136,0.8); }
+  .feedback-text.wrong { color: #FF0040; text-shadow: 0 0 20px rgba(255,0,64,0.8); }
+
+  /* Streak */
+  .streak-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .streak-fire {
+    font-size: 1.2rem;
+    animation: fireWiggle 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes fireWiggle {
+    from { transform: rotate(-5deg) scale(1); }
+    to { transform: rotate(5deg) scale(1.1); }
+  }
+
+  .streak-text {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ff-orange);
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    text-align: center;
+    padding: 24px 0;
+  }
+
+  .screen.active { display: block; }
+
+  .big-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .ff-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #FF6B00, #E8001C);
+    color: #fff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 14px 36px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    margin-top: 20px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(255,107,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ff-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.4s;
+  }
+
+  .ff-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(255,107,0,0.6);
+  }
+
+  .ff-btn:hover::before { left: 100%; }
+
+  .ff-btn:active { transform: translateY(0); }
+
+  /* Start screen */
+  .start-screen-icon {
+    font-size: 4rem;
+    margin-bottom: 12px;
+    animation: iconBounce 2s ease-in-out infinite;
+  }
+
+  @keyframes iconBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .start-desc {
+    color: #888;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  /* End screen */
+  .end-rank {
+    font-size: 3rem;
+    margin: 12px 0;
+  }
+
+  .end-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--ff-yellow);
+    text-shadow: 0 0 30px rgba(255,214,0,0.6);
+  }
+
+  .end-stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 20px 0 8px;
+  }
+
+  .end-stat {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--ff-border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    text-align: center;
+  }
+
+  .end-stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ff-orange);
+  }
+
+  .end-stat-label {
+    font-size: 0.65rem;
+    color: #666;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .rank-label {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: #888;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* Level badge */
+  .level-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(255,107,0,0.2), rgba(232,0,28,0.2));
+    border: 1px solid rgba(255,107,0,0.4);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--ff-orange);
+    margin-bottom: 16px;
+  }
+
+  /* Particles */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    z-index: 999;
+    animation: particleFly 0.8s ease-out forwards;
+  }
+
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">FREE<span>FIRE</span></div>
+    <div class="subtitle">Color Clash</div>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="game-panel" id="startScreen">
+    <div class="screen active">
+      <div class="start-screen-icon">🎯</div>
+      <div class="big-title" style="background: linear-gradient(135deg,#FF6B00,#FFD600); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">COLOR CLASH</div>
+      <div class="level-badge">FREE FIRE EDITION</div>
+      <p class="start-desc">Match the target color before time runs out! Score combos for bonus points. Survive as long as you can!</p>
+      <button class="ff-btn" onclick="startGame()">▶ DROP IN</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="gameScreen" style="display:none;">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label">Score</div>
+        <div class="stat-value" id="scoreDisplay">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Level</div>
+        <div class="stat-value" id="levelDisplay">1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lives</div>
+        <div class="stat-value" id="livesDisplay">❤️❤️❤️</div>
+      </div>
+    </div>
+
+    <div class="timer-container">
+      <div class="timer-label">
+        <span>TIME</span>
+        <span id="timerText">5.0s</span>
+      </div>
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div class="game-panel">
+      <div class="prompt-label">Match this color</div>
+      <div class="target-display">
+        <div class="target-swatch" id="targetSwatch"></div>
+        <div class="target-info">
+          <div class="target-name" id="targetName">—</div>
+          <div class="target-hint" id="targetHint">Find the matching color</div>
+        </div>
+      </div>
+
+      <div class="color-grid-label">Choose your color</div>
+      <div class="color-grid" id="colorGrid"></div>
+
+      <div class="feedback">
+        <div class="feedback-text" id="feedbackText">CORRECT!</div>
+      </div>
+
+      <div class="streak-display" id="streakDisplay" style="display:none;">
+        <span class="streak-fire">🔥</span>
+        <span class="streak-text" id="streakText">3x STREAK!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- End Screen -->
+  <div class="game-panel" id="endScreen" style="display:none;">
+    <div class="screen active">
+      <div class="rank-label">Battle Ended</div>
+      <div class="end-rank" id="endRank">🏆</div>
+      <div class="big-title" id="endTitle">CHICKEN DINNER!</div>
+      <div class="end-score" id="finalScore">0</div>
+      <div style="color:#666; font-size:0.75rem; letter-spacing:2px; margin-top:4px;">TOTAL SCORE</div>
+
+      <div class="end-stats">
+        <div class="end-stat">
+          <div class="end-stat-val" id="endLevel">1</div>
+          <div class="end-stat-label">Level</div>
+        </div>
+        <div class="end-stat">
+          <div class="end-stat-val" id="endAccuracy">0%</div>
+          <div class="end-stat-label">Accuracy</div>
+        </div>
+        <div class="end-stat">
+          <div class="end-stat-val" id="endBestStreak">0</div>
+          <div class="end-stat-label">Best Streak</div>
+        </div>
+      </div>
+
+      <button class="ff-btn" onclick="startGame()">🔄 PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  { name: "Crimson Fury", hex: "#E8001C", hint: "Red as the danger zone" },
+  { name: "Blaze Orange", hex: "#FF6B00", hint: "Hot like wildfire" },
+  { name: "Battle Gold", hex: "#FFD600", hint: "Worth its weight in kills" },
+  { name: "Jungle Green", hex: "#2ECC71", hint: "Blend into the forest" },
+  { name: "Ocean Teal", hex: "#00B4D8", hint: "Cool under fire" },
+  { name: "Royal Blue", hex: "#0066FF", hint: "Sky drop zone" },
+  { name: "Electric Purple", hex: "#9B5DE5", hint: "Rare supply drop" },
+  { name: "Hot Pink", hex: "#FF006E", hint: "Signature warrior style" },
+  { name: "Toxic Lime", hex: "#AAFF00", hint: "Danger in the grass" },
+  { name: "Ice White", hex: "#E0E0FF", hint: "Arctic survivor" },
+  { name: "Magma Red", hex: "#FF4500", hint: "Burning from within" },
+  { name: "Deep Navy", hex: "#003566", hint: "Night raid operative" },
+];
+
+let score = 0, lives = 3, level = 1, streak = 0, bestStreak = 0;
+let totalAnswers = 0, correctAnswers = 0;
+let timerInterval, timeLeft, maxTime;
+let targetColor, gridColors;
+let canClick = true;
+
+function startGame() {
+  score = 0; lives = 3; level = 1; streak = 0; bestStreak = 0;
+  totalAnswers = 0; correctAnswers = 0;
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+  updateHUD();
+  nextRound();
+}
+
+function getTimeForLevel(lvl) {
+  return Math.max(2.5, 6 - (lvl - 1) * 0.35);
+}
+
+function getGridSize(lvl) {
+  if (lvl <= 2) return 4;
+  if (lvl <= 5) return 6;
+  if (lvl <= 8) return 8;
+  return 10;
+}
+
+function nextRound() {
+  canClick = true;
+  clearInterval(timerInterval);
+
+  const gridSize = getGridSize(level);
+  // Pick target color
+  const shuffled = [...COLORS].sort(() => Math.random() - 0.5);
+  targetColor = shuffled[0];
+
+  // Build grid with unique colors
+  gridColors = shuffled.slice(0, gridSize);
+  // Make sure target is in grid
+  if (!gridColors.find(c => c.hex === targetColor.hex)) {
+    gridColors[0] = targetColor;
+  }
+  // Shuffle grid
+  gridColors = gridColors.sort(() => Math.random() - 0.5);
+
+  // Render target
+  const swatch = document.getElementById('targetSwatch');
+  swatch.style.background = targetColor.hex;
+  swatch.style.setProperty('--target-color', targetColor.hex);
+  swatch.style.boxShadow = `0 0 25px ${targetColor.hex}88, inset 0 0 10px rgba(0,0,0,0.3)`;
+  document.getElementById('targetName').textContent = targetColor.name;
+  document.getElementById('targetHint').textContent = targetColor.hint;
+
+  // Render grid
+  const grid = document.getElementById('colorGrid');
+  const cols = gridSize <= 4 ? 4 : gridSize <= 6 ? 3 : 4;
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.innerHTML = '';
+  gridColors.forEach(color => {
+    const btn = document.createElement('div');
+    btn.className = 'color-btn';
+    btn.style.background = color.hex;
+    btn.style.boxShadow = `0 2px 12px ${color.hex}55`;
+    btn.onclick = () => handleClick(btn, color);
+    grid.appendChild(btn);
+  });
+
+  // Clear feedback
+  const fb = document.getElementById('feedbackText');
+  fb.className = 'feedback-text';
+  fb.textContent = '';
+  document.getElementById('streakDisplay').style.display = 'none';
+
+  // Start timer
+  maxTime = getTimeForLevel(level);
+  timeLeft = maxTime;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateTimer();
+      clearInterval(timerInterval);
+      handleTimeout();
+    } else {
+      updateTimer();
+    }
+  }, 100);
+}
+
+function updateTimer() {
+  const pct = (timeLeft / maxTime) * 100;
+  document.getElementById('timerFill').style.width = pct + '%';
+  document.getElementById('timerText').textContent = Math.max(0, timeLeft).toFixed(1) + 's';
+}
+
+function handleClick(btn, color) {
+  if (!canClick) return;
+  canClick = false;
+  clearInterval(timerInterval);
+  totalAnswers++;
+
+  if (color.hex === targetColor.hex) {
+    correctAnswers++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+
+    // Score: base + time bonus + streak bonus
+    const timeBonus = Math.round((timeLeft / maxTime) * 50);
+    const streakBonus = streak >= 3 ? (streak - 2) * 10 : 0;
+    const points = 10 + timeBonus + streakBonus;
+    score += points;
+
+    // Level up every 5 correct
+    if (correctAnswers % 5 === 0) level++;
+
+    btn.classList.add('correct');
+    showFeedback(`+${points}`, 'correct');
+    spawnParticles(btn, color.hex);
+    if (streak >= 3) showStreak(streak);
+
+  } else {
+    streak = 0;
+    lives--;
+    btn.classList.add('wrong');
+    showFeedback('MISSED!', 'wrong');
+
+    if (lives <= 0) {
+      setTimeout(endGame, 700);
+      return;
+    }
+  }
+
+  updateHUD();
+  setTimeout(() => {
+    if (lives > 0) nextRound();
+  }, 600);
+}
+
+function handleTimeout() {
+  if (!canClick) return;
+  canClick = false;
+  streak = 0;
+  lives--;
+  showFeedback('TOO SLOW!', 'wrong');
+  updateHUD();
+
+  if (lives <= 0) {
+    setTimeout(endGame, 700);
+  } else {
+    setTimeout(nextRound, 700);
+  }
+}
+
+function showFeedback(msg, type) {
+  const fb = document.getElementById('feedbackText');
+  fb.textContent = msg;
+  fb.className = `feedback-text show ${type}`;
+  setTimeout(() => { fb.classList.remove('show'); }, 800);
+}
+
+function showStreak(s) {
+  const sd = document.getElementById('streakDisplay');
+  document.getElementById('streakText').textContent = `${s}x STREAK!`;
+  sd.style.display = 'flex';
+}
+
+function updateHUD() {
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('levelDisplay').textContent = level;
+  const hearts = ['', '❤️', '❤️❤️', '❤️❤️❤️'];
+  document.getElementById('livesDisplay').textContent = hearts[Math.max(0, lives)] || '💀';
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'block';
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('endLevel').textContent = level;
+  const acc = totalAnswers > 0 ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+  document.getElementById('endAccuracy').textContent = acc + '%';
+  document.getElementById('endBestStreak').textContent = bestStreak;
+
+  if (score >= 500) {
+    document.getElementById('endRank').textContent = '🏆';
+    document.getElementById('endTitle').textContent = 'BOOYAH!';
+  } else if (score >= 250) {
+    document.getElementById('endRank').textContent = '🥇';
+    document.getElementById('endTitle').textContent = 'TOP SURVIVOR';
+  } else if (score >= 100) {
+    document.getElementById('endRank').textContent = '🥈';
+    document.getElementById('endTitle').textContent = 'SOLDIER';
+  } else {
+    document.getElementById('endRank').textContent = '💀';
+    document.getElementById('endTitle').textContent = 'ELIMINATED';
+  }
+}
+
+function spawnParticles(btn, color) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 4 + Math.random() * 8;
+    const angle = (Math.PI * 2 * i) / 12;
+    const dist = 40 + Math.random() * 60;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${color};
+      left:${cx}px; top:${cy}px;
+      --dx:${Math.cos(angle)*dist}px;
+      --dy:${Math.sin(angle)*dist}px;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 900);
+  }
+}
+</script>
+</body>
+</html>
